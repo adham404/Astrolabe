@@ -1,0 +1,29 @@
+name: Refresh debris data
+
+# CelesTrak refuses connections from Render, so this job downloads the catalog and publishes it
+# on the `data` branch, which the website reads.
+on:
+  schedule:
+    # Every four hours, off the hour. GitHub only runs schedules from the default branch.
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/refresh-data.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check that CelesTrak answers
+        run: |
+          curl -sS --fail --max-time 60 -o /dev/null \
+            -w "HTTP %{http_code}, connected in %{time_connect}s\n" \
+            "https://celestrak.org/NORAD/elements/gp.php?CATNR=5&FORMAT=json"
