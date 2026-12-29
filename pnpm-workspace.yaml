@@ -1,0 +1,50 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  "@parcel/watcher": true
+  "@scarf/scarf": true
+  "@swc/core": true
+  # These two only print messages on install.
+  browser-tabs-lock: false
+  core-js: false
+  esbuild: true
+  msgpackr-extract: true
+  sharp: true
+  unrs-resolver: true
+
+catalog:
+  "@radix-ui/react-icons": ^1.3.2
+  "@tailwindcss/postcss": ^4.3.3
+  "@testing-library/jest-dom": ^6.9.1
+  "@testing-library/react": ^16.3.2
+  "@types/node": 24.13.3
+  "@types/react": ^19.2.17
+  "@types/react-dom": ^19.2.3
+  "@types/three": ^0.188.0
+  "@typescript/native-preview": "7.0.0-dev.20260421.2"
+  "@vitest/coverage-v8": ^4.1.10
+  class-variance-authority: ^0.7.1
+  dotenv: ^17.4.2
+  jsdom: ^29.1.1
+  lucide-react: ^1.25.0
+  react: 19.2.3
+  react-dom: 19.2.3
+  react-hook-form: ^7.82.0
+  tailwindcss: ^4.3.3
+  three: ^0.188.0
+  vitest: ^4.1.10
+  zod: ^4.4.3
+  zustand: ^5.0.14
+
+minimumReleaseAge: 0
+
+nodeLinker: hoisted
+
+# Otherwise every script and git hook may start its own install first.
+verifyDepsBeforeRun: false
+
+overrides:
+  lightningcss: 1.30.1
+  "@types/node": 24.13.2

@@ -1,0 +1,41 @@
+{
+  "name": "@repo/web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "check-types": "next typegen && tsgo --noEmit",
+    "dev": "next dev",
+    "format": "cd ../.. && oxfmt --no-error-on-unmatched-pattern --config .oxfmtrc.json apps/web",
+    "lint": "next typegen && oxlint --config ../../.oxlintrc.json",
+    "start": "next start",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.15.3",
+    "@repo/globe": "workspace:*",
+    "@repo/orbit": "workspace:*",
+    "@repo/store": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
+    "lucide-react": "catalog:",
+    "next": "^16.5.3",
+    "postcss": "^8.5.20",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "three": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/tsconfig": "workspace:*",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
+    "@typescript/native-preview": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "^5.9.3",
+    "vitest": "catalog:"
+  }
+}

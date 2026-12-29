@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Astrolabe",
+    "slug": "astrolabe",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "astrolabe",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#04060f",
+    "ios": {
+      "bundleIdentifier": "com.astrolabe",
+      "supportsTablet": true,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.astrolabe",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0b2a78"
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-asset",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-sharing",
+      ["@clerk/expo", { "appleSignIn": false }],
+      [
+        "expo-splash-screen",
+        { "image": "./assets/icon.png", "imageWidth": 160, "backgroundColor": "#04060f" }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Astrolabe shows the camera view behind the debris passing overhead.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Astrolabe uses your location to work out where debris is in your sky."
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Astrolabe uses motion sensors to match the debris to where you point your phone."
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
