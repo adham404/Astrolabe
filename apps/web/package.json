@@ -7,7 +7,7 @@
     "check-types": "next typegen && tsgo --noEmit",
     "dev": "next dev",
     "format": "cd ../.. && oxfmt --no-error-on-unmatched-pattern --config .oxfmtrc.json apps/web",
-    "lint": "oxlint --config ../../.oxlintrc.json",
+    "lint": "next typegen && oxlint --config ../../.oxlintrc.json",
     "start": "next start",
     "test": "vitest run"
   },
