@@ -1,5 +1,5 @@
 /**
- * Clerk throws without a publishable key, so auth features switch off until one is set.
- * NEXT_PUBLIC_ values are fixed at build time: set the key before building.
+ * Set by next.config.ts when both Clerk keys are present; otherwise auth features stay hidden.
+ * The value is fixed at build time: set the keys before building.
  */
-export const authEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+export const authEnabled = process.env.NEXT_PUBLIC_AUTH_ENABLED === "true";
