@@ -24,6 +24,7 @@ const answerWith = (perQuery: number) =>
 describe("catalog service", () => {
   beforeEach(() => {
     vi.resetModules();
+    Reflect.deleteProperty(globalThis, "astrolabeCatalog");
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
@@ -57,6 +58,28 @@ describe("catalog service", () => {
     await warmCatalog();
     expect((await getCatalog()).payload.origin).toBe("snapshot");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one download between separately bundled copies of the module", async () => {
+    const fetchMock = answerWith(3000);
+    vi.stubGlobal("fetch", fetchMock);
+    await (await import("@/lib/catalog-service")).warmCatalog();
+    vi.resetModules();
+    const copy = await import("@/lib/catalog-service");
+    expect((await copy.getCatalog()).payload.origin).toBe("celestrak");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries after five minutes when no connection could be made", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    vi.stubGlobal("fetch", fetchMock);
+    const { warmCatalog } = await import("@/lib/catalog-service");
+    await warmCatalog();
+    vi.advanceTimersByTime(4 * 60_000);
+    expect(warmCatalog()).toBeNull();
+    vi.advanceTimersByTime(2 * 60_000);
+    await warmCatalog();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it("rejects a truncated answer", async () => {

@@ -10,6 +10,8 @@ const HOUR = 3_600_000;
 /** CelesTrak updates every two hours and blocks clients that ask more often. */
 const FRESH_MS = 2 * HOUR;
 const RETRY_MS = HOUR / 2;
+/** A connection that never opened cost CelesTrak nothing, so it can be tried again sooner. */
+const RECONNECT_MS = HOUR / 12;
 /** Downloads can take a minute; visitors get the snapshot instead of waiting for that. */
 const FIRST_WAIT_MS = 1500;
 const DOWNLOAD_TIMEOUT_MS = 180_000;
@@ -21,10 +23,24 @@ export interface Catalog {
   body: string;
 }
 
-let live: Catalog | null = null;
-let snapshot: Promise<Catalog> | null = null;
-let inFlight: Promise<void> | null = null;
-let nextAttempt = 0;
+interface State {
+  live: Catalog | null;
+  snapshot: Promise<Catalog> | null;
+  inFlight: Promise<void> | null;
+  nextAttempt: number;
+}
+
+/**
+ * Next.js bundles the startup hook and the API route separately, so each would get its own copy
+ * of module variables and download everything twice. The global object is shared by both.
+ */
+const shared = globalThis as typeof globalThis & { astrolabeCatalog?: State };
+const state = (shared.astrolabeCatalog ??= {
+  live: null,
+  snapshot: null,
+  inFlight: null,
+  nextAttempt: 0
+});
 
 const toCatalog = (payload: CatalogPayload): Catalog => ({
   payload,
@@ -32,8 +48,8 @@ const toCatalog = (payload: CatalogPayload): Catalog => ({
 });
 
 async function loadSnapshot(): Promise<Catalog> {
-  snapshot ??= import("@repo/orbit/snapshot.json").then((m) => toCatalog(m.default));
-  return snapshot;
+  state.snapshot ??= import("@repo/orbit/snapshot.json").then((m) => toCatalog(m.default));
+  return state.snapshot;
 }
 
 async function download(query: string): Promise<GpRecord[]> {
@@ -60,28 +76,29 @@ async function refresh(): Promise<void> {
     if (payload.rows.length < MIN_OBJECTS) {
       throw new Error(`CelesTrak returned only ${payload.rows.length} objects`);
     }
-    live = toCatalog(payload);
-    nextAttempt = Date.now() + FRESH_MS;
+    state.live = toCatalog(payload);
+    state.nextAttempt = Date.now() + FRESH_MS;
   } catch (error) {
-    nextAttempt = Date.now() + RETRY_MS;
+    // fetch rejects with a TypeError when it gets no response at all.
+    state.nextAttempt = Date.now() + (error instanceof TypeError ? RECONNECT_MS : RETRY_MS);
     console.error("Catalog refresh failed; serving the last good copy.", error);
   } finally {
-    inFlight = null;
+    state.inFlight = null;
   }
 }
 
 /** Starts a download when the current copy is due for one. Safe to call on every request. */
 export function warmCatalog(): Promise<void> | null {
-  if (!inFlight && Date.now() >= nextAttempt) {
-    inFlight = refresh();
+  if (!state.inFlight && Date.now() >= state.nextAttempt) {
+    state.inFlight = refresh();
   }
-  return inFlight;
+  return state.inFlight;
 }
 
 export async function getCatalog(): Promise<Catalog> {
   const pending = warmCatalog();
-  if (!live && pending) {
+  if (!state.live && pending) {
     await Promise.race([pending, new Promise((resolve) => setTimeout(resolve, FIRST_WAIT_MS))]);
   }
-  return live ?? loadSnapshot();
+  return state.live ?? loadSnapshot();
 }
