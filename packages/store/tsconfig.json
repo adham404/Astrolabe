@@ -1,0 +1,5 @@
+{
+  "extends": "@repo/tsconfig/base-tsconfig.json",
+  "compilerOptions": { "lib": ["es2024", "dom"], "noEmit": true, "types": ["node"] },
+  "include": ["src", "__tests__"]
+}

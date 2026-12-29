@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@source "../../../../apps/web/src/**/*.{ts,tsx}";
+@source "../components/**/*.{ts,tsx}";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Astrolabe is always dark: a deep blue sky with warm amber for debris. */
+:root {
+  --background: #04060f;
+  --foreground: #eef4ff;
+  --card: rgb(9 18 42 / 0.72);
+  --card-foreground: #eef4ff;
+  --popover: #0a1530;
+  --popover-foreground: #eef4ff;
+  --primary: #eef4ff;
+  --primary-foreground: #061029;
+  --secondary: rgb(120 165 255 / 0.12);
+  --secondary-foreground: #dce8ff;
+  --muted: rgb(120 165 255 / 0.1);
+  --muted-foreground: #9fb4dc;
+  --accent: rgb(120 165 255 / 0.16);
+  --accent-foreground: #eef4ff;
+  --destructive: #ff7b72;
+  --destructive-foreground: #1a0503;
+  --border: rgb(150 190 255 / 0.18);
+  --input: rgb(150 190 255 / 0.22);
+  --ring: #6fb4ff;
+  --debris: #ffb861;
+  --rocket: #b8e6ff;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-debris: var(--debris);
+  --color-rocket: var(--rocket);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# One web service runs the site and the debris API that the mobile apps also use.
+services:
+  - type: web
+    name: astrolabe
+    runtime: node
+    region: frankfurt
+    # Free services sleep after 15 idle minutes; "0.5c-512mb" keeps the site and its data warm.
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false --filter @repo/web... --filter astrolabe && pnpm --filter @repo/web build
+    startCommand: node node_modules/next/dist/bin/next start apps/web
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/web/**
+        - packages/**
+        - package.json
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - render.yaml
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      # Render asks for these two when the Blueprint is first created.
+      - key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+        sync: false
+      - key: CLERK_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_CLERK_SIGN_IN_URL
+        value: /sign-in
+      - key: NEXT_PUBLIC_CLERK_SIGN_UP_URL
+        value: /sign-up

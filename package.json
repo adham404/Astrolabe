@@ -1,52 +1,57 @@
 {
-  "main": "node_modules/expo/AppEntry.js",
+  "name": "astrolabe",
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web",
-    "eject": "expo eject"
-  },
-  "dependencies": {
-    "@react-native-community/slider": "^3.0.3",
-    "@react-navigation/native": "^6.0.4",
-    "@react-navigation/native-stack": "^6.2.2",
-    "expo": "~42.0.1",
-    "expo-app-loading": "^1.1.2",
-    "expo-asset": "~8.3.3",
-    "expo-background-fetch": "~9.2.2",
-    "expo-camera": "~11.2.2",
-    "expo-constants": "~11.0.2",
-    "expo-file-system": "~11.1.3",
-    "expo-font": "~9.2.1",
-    "expo-gl": "~10.4.2",
-    "expo-location": "^12.1.2",
-    "expo-sensors": "~10.2.2",
-    "expo-sharing": "^9.2.1",
-    "expo-status-bar": "~1.0.4",
-    "expo-task-manager": "~9.2.2",
-    "expo-three": "^5.4.0",
-    "react": "16.13.1",
-    "react-dom": "16.13.1",
-    "react-native": "https://github.com/expo/react-native/archive/sdk-42.0.0.tar.gz",
-    "react-native-elements": "^3.4.2",
-    "react-native-motion-slider": "^1.0.3",
-    "react-native-multithreading": "^1.1.1",
-    "react-native-paper": "3.6.0",
-    "react-native-safe-area-context": "3.2.0",
-    "react-native-screens": "~3.4.0",
-    "react-native-slider": "^0.11.0",
-    "react-native-smooth-slider": "^1.3.4",
-    "react-native-svg": "12.1.1",
-    "react-native-view-shot": "^3.1.2",
-    "react-native-web": "~0.13.12",
-    "satellite.js": "^4.1.3",
-    "three": "^0.117.1",
-    "tle.js": "^4.3.0",
-    "zustand": "*"
+    "build": "turbo run build",
+    "check-types": "turbo run check-types",
+    "commit": "git-cz",
+    "data:refresh": "pnpm --filter @repo/orbit data:refresh",
+    "dev": "turbo run dev --filter=@repo/web",
+    "format": "turbo run format",
+    "lint": "turbo run lint",
+    "mobile": "pnpm --filter @repo/mobile dev",
+    "mobile:android": "pnpm --filter @repo/mobile android",
+    "mobile:ios": "pnpm --filter @repo/mobile ios",
+    "prepare": "if [ \"$NODE_ENV\" != \"production\" ]; then husky; fi",
+    "test": "turbo run test"
   },
   "devDependencies": {
-    "@babel/core": "^7.9.0"
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "@commitlint/cz-commitlint": "^21.2.0",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@typescript/native-preview": "catalog:",
+    "commitizen": "^4.3.2",
+    "husky": "^9.1.7",
+    "jsdom": "catalog:",
+    "lightningcss": "1.30.1",
+    "lint-staged": "^17.1.0",
+    "oxfmt": "^0.58.0",
+    "oxlint": "^1.74.0",
+    "oxlint-tsgolint": "^0.24.0",
+    "turbo": "^2.10.5",
+    "vitest": "catalog:"
   },
-  "private": true
+  "lint-staged": {
+    "**/*.{js,jsx,ts,tsx,css,scss}": [
+      "oxfmt --no-error-on-unmatched-pattern --config ./.oxfmtrc.json"
+    ],
+    "**/*.{js,jsx,ts,tsx}": [
+      "npx oxlint --config ./.oxlintrc.json --type-aware --fix"
+    ]
+  },
+  "config": {
+    "commitizen": {
+      "path": "@commitlint/cz-commitlint"
+    }
+  },
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "packageManager": "pnpm@11.15.1"
 }
