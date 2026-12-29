@@ -8,7 +8,7 @@ on:
     - cron: "23 */4 * * *"
   workflow_dispatch:
   push:
-    paths: [.github/workflows/refresh-data.yml]
+    paths: [.github/workflows/refresh-data.yml, packages/orbit/scripts/refresh-snapshot.mjs]
 
 permissions:
   contents: write
@@ -22,8 +22,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check that CelesTrak answers
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - name: Download the catalog
+        run: node packages/orbit/scripts/refresh-snapshot.mjs --publish "$RUNNER_TEMP/data/catalog.json"
+      - name: Publish it to the data branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -sS --fail --max-time 60 -o /dev/null \
-            -w "HTTP %{http_code}, connected in %{time_connect}s\n" \
-            "https://celestrak.org/NORAD/elements/gp.php?CATNR=5&FORMAT=json"
+          cd "$RUNNER_TEMP/data"
+          # A fresh repository each time keeps the branch at one commit, so the repo does not grow.
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git commit -q -m "Debris catalog, $(date -u +'%Y-%m-%d %H:%M') UTC"
+          gh auth setup-git
+          git push --force "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" data

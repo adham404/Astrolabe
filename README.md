@@ -58,7 +58,9 @@ Once it is live, build the mobile app with `EXPO_PUBLIC_API_URL` set to the Rend
 
 ## Data
 
-Elements come from [CelesTrak](https://celestrak.org) and refresh at most every two hours. If CelesTrak cannot be reached, the site uses the copy in `packages/orbit/data` and says so. Update that copy with `pnpm data:refresh`.
+Elements come from [CelesTrak](https://celestrak.org). CelesTrak refuses connections from Render, so the `Refresh debris data` GitHub workflow downloads the catalog every four hours and publishes it on the `data` branch, which the site reads. GitHub runs schedules only from the default branch, and pauses them in public repositories after 60 days without activity.
+
+If that copy is over 12 hours old, the site tries CelesTrak directly. If that fails too, it uses the newest copy it has and shows its age. A fork should set `CATALOG_MIRROR_URL` to its own `data` branch. Update the copy bundled in `packages/orbit/data` with `pnpm data:refresh`.
 
 Earth imagery is from NASA, by way of [three-globe](https://github.com/vasturiano/three-globe).
 

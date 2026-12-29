@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Data and accuracy" };
 const SECTIONS = [
   {
     title: "Where the data comes from",
-    body: "Orbital elements come from CelesTrak, which republishes the US Space Force catalog. The server downloads every object catalogued as debris or a rocket body at most once every two hours. Owner, launch date, launch site and radar size come from CelesTrak's satellite catalog."
+    body: "Orbital elements come from CelesTrak, which republishes the US Space Force catalog. Every object catalogued as debris or a rocket body is downloaded about every four hours, and the globe shows how old its copy is. Owner, launch date, launch site and radar size come from CelesTrak's satellite catalog."
   },
   {
     title: "How positions are calculated",

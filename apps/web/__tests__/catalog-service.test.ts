@@ -15,10 +15,31 @@ const record = (id: number): GpRecord => ({
   BSTAR: 0.0001
 });
 
+const HOUR = 3_600_000;
+const isMirror = (url: unknown) => String(url).includes("githubusercontent");
+
+/** Answers as CelesTrak, with no data branch published. */
 const answerWith = (perQuery: number) =>
   vi.fn(async (url: string) => {
+    if (isMirror(url)) {
+      return new Response("missing", { status: 404 });
+    }
     const base = url.includes("NAME=DEB") ? 100_000 : 200_000;
     return Response.json(Array.from({ length: perQuery }, (_, i) => record(base + i)));
+  });
+
+const directCalls = (mock: { mock: { calls: unknown[][] } }) =>
+  mock.mock.calls.filter(([url]) => !isMirror(url)).length;
+
+/** Answers as the data branch, with a copy of the given age; CelesTrak refuses connections. */
+const mirrorAged = (ageMs: number) =>
+  vi.fn(async (url: string) => {
+    if (!isMirror(url)) {
+      throw new TypeError("fetch failed");
+    }
+    const rows = Array.from({ length: 6000 }, (_, i) => [i]);
+    const fetchedAt = new Date(Date.now() - ageMs).toISOString();
+    return Response.json({ version: 1, origin: "celestrak", fetchedAt, rows });
   });
 
 describe("catalog service", () => {
@@ -45,10 +66,10 @@ describe("catalog service", () => {
 
     vi.advanceTimersByTime(119 * 60_000);
     await getCatalog();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(directCalls(fetchMock)).toBe(2);
     vi.advanceTimersByTime(2 * 60_000);
     await warmCatalog();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(directCalls(fetchMock)).toBe(4);
   });
 
   it("falls back to the snapshot when CelesTrak fails, and waits before retrying", async () => {
@@ -57,7 +78,7 @@ describe("catalog service", () => {
     const { getCatalog, warmCatalog } = await import("@/lib/catalog-service");
     await warmCatalog();
     expect((await getCatalog()).payload.origin).toBe("snapshot");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(directCalls(fetchMock)).toBe(2);
   });
 
   it("shares one download between separately bundled copies of the module", async () => {
@@ -67,7 +88,7 @@ describe("catalog service", () => {
     vi.resetModules();
     const copy = await import("@/lib/catalog-service");
     expect((await copy.getCatalog()).payload.origin).toBe("celestrak");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(directCalls(fetchMock)).toBe(2);
   });
 
   it("retries after five minutes when no connection could be made", async () => {
@@ -79,7 +100,27 @@ describe("catalog service", () => {
     expect(warmCatalog()).toBeNull();
     vi.advanceTimersByTime(2 * 60_000);
     await warmCatalog();
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(directCalls(fetchMock)).toBe(4);
+  });
+
+  it("uses a recent data branch without contacting CelesTrak", async () => {
+    vi.setSystemTime(Date.now() + 24 * HOUR);
+    const fetchMock = mirrorAged(3 * HOUR);
+    vi.stubGlobal("fetch", fetchMock);
+    const { getCatalog, warmCatalog } = await import("@/lib/catalog-service");
+    await warmCatalog();
+    expect((await getCatalog()).payload.rows).toHaveLength(6000);
+    expect(directCalls(fetchMock)).toBe(0);
+  });
+
+  it("tries CelesTrak when the data branch is stale, but still serves the newest copy", async () => {
+    vi.setSystemTime(Date.now() + 48 * HOUR);
+    const fetchMock = mirrorAged(20 * HOUR);
+    vi.stubGlobal("fetch", fetchMock);
+    const { getCatalog, warmCatalog } = await import("@/lib/catalog-service");
+    await warmCatalog();
+    expect(directCalls(fetchMock)).toBe(2);
+    expect((await getCatalog()).payload.origin).toBe("celestrak");
   });
 
   it("rejects a truncated answer", async () => {
